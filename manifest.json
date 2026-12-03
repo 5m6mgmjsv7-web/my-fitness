@@ -1,0 +1,10 @@
+{
+  "name": "My Fitness",
+  "short_name": "My Fitness",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "description": "Personal workout, weight and nutrition tracker",
+  "icons": []
+}

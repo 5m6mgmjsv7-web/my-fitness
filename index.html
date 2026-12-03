@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>My Fitness</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#202d40;--text:#f4f7fb;--muted:#a9b6c8;--accent:#8de0b0;--line:#2c3a4e;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:22px 18px 16px;background:linear-gradient(145deg,#17263b,#101827);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0;font-weight:850;letter-spacing:1px}header p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.5px}
+main{max-width:680px;margin:auto;padding:16px}.nav{position:fixed;bottom:0;left:0;right:0;background:#111b2b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:10}
+.nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5px 2px;flex:1}.nav button.active{color:var(--accent);font-weight:800}.nav span{display:block;font-size:19px;margin-bottom:3px}
+h2{font-size:22px;margin:6px 0 14px}h3{font-size:16px;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:12px}.stat small,.muted,small{color:var(--muted)}.big{font-size:25px;font-weight:800;margin-top:5px}
+button,.btn{border:0;border-radius:11px;background:var(--accent);color:#102018;font-weight:750;padding:11px 14px;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button:disabled{opacity:.45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:8px}.pill{font-size:11px;border-radius:99px;background:#1d3b32;color:var(--accent);padding:5px 9px}
+input,select{width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:16px;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+.exercise{border-top:1px solid var(--line);padding:13px 0}.exercise:first-child{border-top:0}.set{display:grid;grid-template-columns:34px 1fr 1fr 42px;gap:7px;align-items:end;margin:8px 0}.set .n{color:var(--muted);font-size:12px;padding-bottom:12px}.set input{padding:9px}.check{height:40px;width:42px;padding:0;border-radius:9px}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.tabs button{white-space:nowrap}.daycard{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);margin:8px 0;padding:14px;border-radius:14px}.daynum{background:var(--panel2);border-radius:10px;padding:10px 13px;font-weight:800}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calcell{min-height:43px;background:var(--panel2);border-radius:8px;display:grid;place-items:center;font-size:13px}.calcell.done{background:#1d4939;color:var(--accent);font-weight:800}.calhead{color:var(--muted);text-align:center;font-size:11px;padding:6px}
+.progress{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent)}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:var(--accent);color:#102018;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1>MY FITNESS</h1><p>YOUR PERSONAL TRAINING SPACE</p></div><span class="pill">PERSONAL TRACKER</span></div></header>
+<main id="app"></main>
+<nav class="nav">
+<button data-tab="home" class="active"><span>⌂</span>Home</button>
+<button data-tab="workouts"><span>🏋</span>Train</button>
+<button data-tab="nutrition"><span>🥗</span>Nutrition</button>
+<button data-tab="calendar"><span>▦</span>Calendar</button>
+<button data-tab="progress"><span>↗</span>Progress</button>
+</nav>
+<div id="toast"></div>
+<script>
+const PROGRAM=[
+{name:"Chest",focus:"Chest + triceps + side delts",ex:[["Bench Press",3,8,10],["Incline Dumbbell Press",3,8,12],["Chest Fly",3,12,15],["Machine Chest Press",2,10,12],["Cable Crossover",2,12,15],["Lateral Raises",3,12,15],["Triceps Pushdown",3,10,15]]},
+{name:"Back",focus:"Back + biceps + rear delts",ex:[["Pull-ups / Assisted Pull-ups",3,6,10],["Lat Pulldown",3,8,12],["Seated Cable Row",3,8,12],["Chest-supported Row",2,10,12],["Face Pulls",3,12,15],["Dumbbell Curls",3,10,12]]},
+{name:"Legs",focus:"Quads, hamstrings, glutes + calves",ex:[["Squats",3,8,10],["Romanian Deadlift",3,8,10],["Leg Press",3,10,12],["Leg Extension",3,12,15],["Leg Curl",3,10,15],["Calf Raises",3,12,15]]},
+{name:"Abs",focus:"Core + stability",ex:[["Cable Crunches",3,12,15],["Hanging Leg Raises",3,8,12],["Reverse Crunches",3,12,15],["Ab Wheel",3,6,10],["Plank (seconds)",3,30,60]]}
+];
+const KEY="myFitnessData_v1";
+let data=load();
+let tab="home",selectedDay=0,workDate=localDate(),monthCursor=new Date();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{logs:{},weights:[],nutrition:{}}}catch(e){return {logs:{},weights:[],nutrition:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function localDate(d=new Date()){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",1800)}
+function logKey(date,day,ex,set){return `${date}|${day}|${ex}|${set}`}
+function getLog(k){return data.logs[k]||{weight:"",reps:"",done:false}}
+function setField(k,field,value){let old=getLog(k);data.logs[k]={...old,[field]:value};save()}
+function completedForDate(date){return PROGRAM.map((p,i)=>data.logs[`${date}|${i}|complete`]?.done?i:null).filter(x=>x!==null)}
+function setsDone(date){return Object.entries(data.logs).filter(([k,v])=>k.startsWith(date+"|")&&v.done).length}
+function render(){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ const app=document.getElementById("app");
+ if(tab==="home")app.innerHTML=home();
+ if(tab==="workouts")app.innerHTML=workouts();
+ if(tab==="nutrition")app.innerHTML=nutrition();
+ if(tab==="calendar")app.innerHTML=calendar();
+ if(tab==="progress")app.innerHTML=progress();
+}
+function home(){
+ let today=localDate(),todayDone=completedForDate(today),lastWeight=data.weights.at(-1)?.value??"—",n=data.nutrition[today]||{};
+ return `<h2>Dashboard</h2><div class="grid">
+ <div class="stat"><small>Latest bodyweight</small><div class="big">${esc(lastWeight)} <small>kg</small></div></div>
+ <div class="stat"><small>Today's calories</small><div class="big">${esc(n.calories||"0")} <small>kcal</small></div></div></div>
+ <div class="card"><div class="row"><h3>This week's training</h3><span class="pill">${todayDone.length}/4 today</span></div><div class="stack">${PROGRAM.map((p,i)=>`<div class="row"><span>${p.name}</span><span class="muted">${completedForDate(today).includes(i)?"✓ Completed":"Not logged today"}</span></div><div class="progress"><i style="width:${completedForDate(today).includes(i)?100:0}%"></i></div>`).join("")}</div></div>
+ <h3>Your programme</h3>${PROGRAM.map((p,i)=>`<button class="daycard" onclick="openDay(${i})"><span class="daynum">${i+1}</span><span style="flex:1"><b>${p.name}</b><br><small>${p.ex.length} exercises · ${p.focus}</small></span><span>›</span></button>`).join("")}
+ <div class="card"><h3>Quick bodyweight log</h3><form onsubmit="addWeight(event)"><div class="row"><div style="flex:1"><label>Weight (kg)</label><input id="bodyweight" type="number" step=".1" placeholder="e.g. 69.2" required></div><div style="padding-top:18px"><button>Save</button></div></div></form></div>`;
+}
+function openDay(i){selectedDay=i;tab="workouts";render()}
+function workouts(){
+ let p=PROGRAM[selectedDay];
+ return `<h2>Workout tracker</h2><div class="tabs">${PROGRAM.map((x,i)=>`<button class="${i===selectedDay?"":"secondary"}" onclick="selectedDay=${i};render()">${x.name}</button>`).join("")}</div>
+ <div class="card"><div class="row"><div><h3>${p.name} day</h3><small>${p.focus}</small></div><span class="pill">${p.ex.length} exercises</span></div>
+ <div style="margin:14px 0"><label>Workout date</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()"></div>
+ ${p.ex.map((ex,e)=>`<div class="exercise"><div class="row"><b>${ex[0]}</b><small>${ex[1]} × ${ex[2]}–${ex[3]}</small></div>${Array.from({length:ex[1]},(_,s)=>{let k=logKey(workDate,selectedDay,e,s),v=getLog(k);return `<div class="set"><span class="n">Set ${s+1}</span><div><label>Weight kg</label><input type="number" step=".5" placeholder="kg" value="${esc(v.weight)}" onchange="setField('${k}','weight',this.value)"></div><div><label>${ex[0].includes("Plank")?"Seconds":"Reps"}</label><input type="number" placeholder="${ex[2]}" value="${esc(v.reps)}" onchange="setField('${k}','reps',this.value)"></div><button class="check ${v.done?"":"secondary"}" onclick="toggleSet('${k}')">${v.done?"✓":"○"}</button></div>`}).join("")}</div>`).join("")}
+ <div class="actions"><button onclick="finishWorkout()">Finish workout</button><button class="secondary" onclick="clearWorkout()">Clear this day's entries</button></div></div><p class="hint">Your entries save automatically on this device. Previous sessions remain available by changing the workout date.</p>`;
+}
+function toggleSet(k){let v=getLog(k);setField(k,"done",!v.done);render()}
+function finishWorkout(){data.logs[`${workDate}|${selectedDay}|complete`]={done:true};save();toast("Workout saved");render()}
+function clearWorkout(){if(!confirm("Clear all entries for this workout date?"))return;Object.keys(data.logs).forEach(k=>{if(k.startsWith(`${workDate}|${selectedDay}|`))delete data.logs[k]});save();render()}
+function addWeight(e){e.preventDefault();let v=Number(document.getElementById("bodyweight").value);if(!v)return;data.weights.push({date:localDate(),value:v});save();toast("Bodyweight saved");render()}
+function nutrition(){let n=data.nutrition[workDate]||{};return `<h2>Nutrition</h2><div class="card"><label>Log date</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()"><h3 style="margin-top:16px">Daily intake</h3><form onsubmit="saveNutrition(event)"><div class="stack">
+ ${[["calories","Calories (kcal)"],["protein","Protein (g)"],["carbs","Carbs (g)"],["fat","Fat (g)"]].map(([k,l])=>`<div><label>${l}</label><input id="nut-${k}" type="number" min="0" value="${esc(n[k]||"")}" placeholder="0"></div>`).join("")}
+ <button>Save nutrition</button></div></form></div><p class="hint">Nutrition is saved separately for each date.</p>`}
+function saveNutrition(e){e.preventDefault();let n={};["calories","protein","carbs","fat"].forEach(k=>n[k]=document.getElementById("nut-"+k).value);data.nutrition[workDate]=n;save();toast("Nutrition saved");render()}
+function calendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];let cells=names.map(n=>`<div class="calhead">${n}</div>`).join("");for(let i=0;i<offset;i++)cells+=`<div></div>`;for(let d=1;d<=days;d++){let date=localDate(new Date(y,m,d)),done=completedForDate(date).length>0;cells+=`<div class="calcell ${done?"done":""}" onclick="workDate='${date}';tab='workouts';render()">${d}${done?" ✓":""}</div>`}
+ return `<h2>Training calendar</h2><div class="card"><div class="row"><button class="secondary" onclick="changeMonth(-1)">‹</button><h3>${monthCursor.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="secondary" onclick="changeMonth(1)">›</button></div><div class="calendar">${cells}</div></div><p class="hint">Tap a day to open the workout tracker for that date. Days with a completed workout are marked ✓.</p>`}
+function changeMonth(v){monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+v,1);render()}
+function progress(){let month=localDate().slice(0,7),sessions=Object.keys(data.logs).filter(k=>k.endsWith("|complete")&&k.startsWith(month)&&data.logs[k].done),weights=data.weights.filter(w=>w.date.startsWith(month)),nutritionDays=Object.keys(data.nutrition).filter(d=>d.startsWith(month));let totalSets=Object.entries(data.logs).filter(([k,v])=>k.startsWith(month)&&v.done&&!k.endsWith("|complete")).length;
+ return `<h2>Monthly recap</h2><div class="card"><label>Choose month</label><input type="month" value="${month}" onchange="showMonth(this.value)"><div class="grid" style="margin-top:14px"><div class="stat"><small>Workouts completed</small><div class="big">${sessions.length}</div></div><div class="stat"><small>Sets completed</small><div class="big">${totalSets}</div></div><div class="stat"><small>Weight entries</small><div class="big">${weights.length}</div></div><div class="stat"><small>Nutrition days</small><div class="big">${nutritionDays.length}</div></div></div></div>
+ <div class="card"><h3>Bodyweight history</h3>${data.weights.length?data.weights.slice(-12).reverse().map(w=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${w.date}</span><b>${w.value} kg</b></div>`).join(""):'<p class="muted">No weigh-ins yet. Add your first one on Home.</p>'}</div>
+ <div class="card"><h3>Workout history</h3>${sessions.length?sessions.map(k=>{let [d,i]=k.split("|");return `<div class="row" style="padding:7px 0"><span>${d}</span><b>${PROGRAM[Number(i)].name}</b></div>`}).join(""):'<p class="muted">No completed workouts for this month yet.</p>'}</div>
+ <div class="actions"><button class="secondary" onclick="exportData()">Export my data</button><button class="ghost" onclick="if(confirm('Delete all workout and nutrition data from this device?')){localStorage.removeItem(KEY);data=load();render()}">Reset data</button></div>`;
+}
+function showMonth(v){monthCursor=new Date(v+"-01T12:00:00");render()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-fitness-backup.json";a.click();URL.revokeObjectURL(a.href)}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render()}));
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
