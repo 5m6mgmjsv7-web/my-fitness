@@ -260,7 +260,7 @@ function shopping(){
  ${Object.keys(data.shoppingHidden||{}).length?`<button class="secondary" style="margin-top:14px" onclick="restoreHiddenShoppingItems()">Restore removed ingredients (${Object.keys(data.shoppingHidden).length})</button>`:""}
  ${manual.length?`<div style="margin-top:18px"><h3>Added by you</h3>${manual.map(x=>`<label class="shopitem"><input type="checkbox" ${checked["manual:"+x.id]?"checked":""} onchange="toggleShopping('manual:${x.id}',this.checked)"><span><b>${esc(x.name)}</b><small>${esc(x.category||"Personal item")}</small></span><button type="button" class="ghost" onclick="removeShoppingItem('${x.id}')">×</button></label>`).join("")}</div>`:""}
  <form onsubmit="addShoppingItem(event)" class="stack" style="margin-top:18px"><label>Add your own item</label><div class="row"><input id="newShopItem" placeholder="e.g. olive oil" required><button>Add</button></div></form>
- <div class="row" style="margin-top:16px"><button class="secondary" onclick="clearShoppingChecks()">Uncheck all</button><button class="ghost" onclick="clearManualShopping()">Clear my items</button></div></div>`;
+ <div class="row" style="margin-top:16px"><button class="secondary" onclick="clearShoppingChecks()">Uncheck all</button><button class="ghost" onclick="clearManualShopping()">Clear my items</button></div><button class="secondary" style="width:100%;margin-top:10px" onclick="clearEntireShoppingList()">Clear entire shopping list</button></div>`;
 }
 function toggleShopping(key,checked){if(!data.shoppingChecks)data.shoppingChecks={};data.shoppingChecks[key]=checked;save();render()}
 function addShoppingItem(e){e.preventDefault();let input=document.getElementById("newShopItem"),name=input.value.trim();if(!name)return;if(!data.shoppingManual)data.shoppingManual=[];data.shoppingManual.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:ingredientCategory(name)});save();render()}
@@ -269,6 +269,7 @@ function removeGeneratedShoppingItem(key){if(!data.shoppingHidden)data.shoppingH
 function restoreHiddenShoppingItems(){data.shoppingHidden={};save();render()}
 function clearShoppingChecks(){data.shoppingChecks={};save();render()}
 function clearManualShopping(){if(!data.shoppingManual?.length)return;if(!confirm("Remove all manually added shopping items?"))return;data.shoppingManual=[];save();render()}
+function clearEntireShoppingList(){let currentItems=buildShoppingItems();if(!currentItems.length&&!data.shoppingManual?.length){toast("Shopping list is already empty");return;}if(!confirm("Clear all items from this shopping list? Your planned meals will stay saved, but their ingredients will be hidden until you restore them."))return;if(!data.shoppingHidden)data.shoppingHidden={};currentItems.forEach(x=>{data.shoppingHidden[x.key]=true;delete data.shoppingChecks?.[x.key]});data.shoppingManual=[];Object.keys(data.shoppingChecks||{}).filter(k=>k.startsWith("manual:")).forEach(k=>delete data.shoppingChecks[k]);save();render();toast("Shopping list cleared")}
 
 function toggleSet(k){let v=getLog(k);setField(k,"done",!v.done);render()}
 function finishWorkout(){data.logs[`${workDate}|${selectedDay}|complete`]={done:true};save();toast("Workout saved");render()}

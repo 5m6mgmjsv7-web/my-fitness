@@ -1,13 +1,10 @@
-MY FITNESS V6.1
+MY FITNESS V6.3
 
-Update notes:
-- Browse all 36 shrimp-free recipes and open each for ingredients, seasoning tips and a more detailed cooking method.
-- Add a recipe directly to Breakfast, Lunch, Dinner or Snack for the selected date.
-- Planned recipe ingredients are collected automatically in the Shopping tab. Choose 1 day or 7 days.
-- You can still add personal shopping items manually.
+Fix:
+- Added a Clear entire shopping list action. It clears manually added items and hides ingredients generated from planned meals for the currently selected day or 7-day range. Planned meals remain saved and hidden ingredients can be restored.
 
-INSTALL / UPDATE
-Upload index.html, manifest.json, sw.js and README.txt to the root of your existing GitHub Pages repository, replacing the previous versions. Keep the same repository and website URL.
+UPDATE
+Upload index.html, manifest.json, sw.js and README.txt to the root of your existing GitHub Pages repository, replacing the previous versions. Keep the same repository and website URL. After uploading, refresh the app; on iPhone, fully close and reopen it.
 
 DATA
-The app keeps using the existing myFitnessData_v1 localStorage key so previously saved app data on the same browser/device can remain available. Do not clear Safari website data when updating. Keep a backup using the app's Export my data feature before major changes.
+The app keeps using the existing myFitnessData_v1 localStorage key so previously saved app data on the same browser/device remains available. Do not clear Safari website data. Export a backup before major updates.
