@@ -105,7 +105,7 @@ const RECIPES = [
 const KEY="myFitnessData_v1";
 let data=load();
 let tab="home",selectedDay=0,workDate=localDate(),monthCursor=new Date();
-function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],water:{},...d}}catch(e){return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],water:{}}}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],shoppingHidden:{},water:{},...d}}catch(e){return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],shoppingHidden:{},water:{}}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function localDate(d=new Date()){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -245,7 +245,7 @@ function buildShoppingItems(){
    });
   });
  });
- return [...combined.values()].map(x=>({...x,category:ingredientCategory(x.name),label:x.amount===null?x.name:`${Number(x.amount.toFixed(2))}${x.unit?" "+x.unit:""} ${x.name}`,sources:[...x.sources]})).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+ return [...combined.values()].filter(x=>!data.shoppingHidden?.[x.key]).map(x=>({...x,category:ingredientCategory(x.name),label:x.amount===null?x.name:`${Number(x.amount.toFixed(2))}${x.unit?" "+x.unit:""} ${x.name}`,sources:[...x.sources]})).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
 }
 function shopping(){
  let dates=shoppingDates(),items=buildShoppingItems(),manual=data.shoppingManual||[],checked=data.shoppingChecks||{};
@@ -256,7 +256,8 @@ function shopping(){
  <label>${window.shoppingRange===7?"First day of your shopping week":"Meal plan date"}</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()">
  <p class="hint">Add recipes from the Recipes tab or choose them in Nutrition. Ingredients from your planned meals appear here automatically, with matching quantities combined.</p>
  <div class="grid"><div class="stat"><small>Items to buy</small><div class="big">${total}</div></div><div class="stat"><small>Checked off</small><div class="big">${done}</div></div></div>
- ${items.length===0?`<p class="muted" style="margin-top:14px">No planned recipes found for this ${window.shoppingRange===7?"week":"day"} yet. Add meals in Nutrition to generate your list.</p>`:groups.map(group=>{let rows=items.filter(x=>x.category===group);if(!rows.length)return "";return `<div style="margin-top:18px"><h3>${group}</h3>${rows.map(x=>`<label class="shopitem"><input type="checkbox" ${checked[x.key]?"checked":""} onchange="toggleShopping('${esc(x.key)}',this.checked)"><span><b>${esc(x.label)}</b><small>${esc(x.sources.join(", "))}</small></span></label>`).join("")}</div>`}).join("")}
+ ${items.length===0?`<p class="muted" style="margin-top:14px">No planned recipes found for this ${window.shoppingRange===7?"week":"day"} yet. Add meals in Nutrition to generate your list.</p>`:groups.map(group=>{let rows=items.filter(x=>x.category===group);if(!rows.length)return "";return `<div style="margin-top:18px"><h3>${group}</h3>${rows.map(x=>`<label class="shopitem"><input type="checkbox" ${checked[x.key]?"checked":""} onchange="toggleShopping('${esc(x.key)}',this.checked)"><span><b>${esc(x.label)}</b><small>${esc(x.sources.join(", "))}</small></span><button type="button" class="ghost" aria-label="Remove ${esc(x.name)}" onclick="removeGeneratedShoppingItem('${esc(x.key)}')">×</button></label>`).join("")}</div>`}).join("")}
+ ${Object.keys(data.shoppingHidden||{}).length?`<button class="secondary" style="margin-top:14px" onclick="restoreHiddenShoppingItems()">Restore removed ingredients (${Object.keys(data.shoppingHidden).length})</button>`:""}
  ${manual.length?`<div style="margin-top:18px"><h3>Added by you</h3>${manual.map(x=>`<label class="shopitem"><input type="checkbox" ${checked["manual:"+x.id]?"checked":""} onchange="toggleShopping('manual:${x.id}',this.checked)"><span><b>${esc(x.name)}</b><small>${esc(x.category||"Personal item")}</small></span><button type="button" class="ghost" onclick="removeShoppingItem('${x.id}')">×</button></label>`).join("")}</div>`:""}
  <form onsubmit="addShoppingItem(event)" class="stack" style="margin-top:18px"><label>Add your own item</label><div class="row"><input id="newShopItem" placeholder="e.g. olive oil" required><button>Add</button></div></form>
  <div class="row" style="margin-top:16px"><button class="secondary" onclick="clearShoppingChecks()">Uncheck all</button><button class="ghost" onclick="clearManualShopping()">Clear my items</button></div></div>`;
@@ -264,6 +265,8 @@ function shopping(){
 function toggleShopping(key,checked){if(!data.shoppingChecks)data.shoppingChecks={};data.shoppingChecks[key]=checked;save();render()}
 function addShoppingItem(e){e.preventDefault();let input=document.getElementById("newShopItem"),name=input.value.trim();if(!name)return;if(!data.shoppingManual)data.shoppingManual=[];data.shoppingManual.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:ingredientCategory(name)});save();render()}
 function removeShoppingItem(id){data.shoppingManual=(data.shoppingManual||[]).filter(x=>x.id!==id);delete data.shoppingChecks?.["manual:"+id];save();render()}
+function removeGeneratedShoppingItem(key){if(!data.shoppingHidden)data.shoppingHidden={};data.shoppingHidden[key]=true;delete data.shoppingChecks?.[key];save();render()}
+function restoreHiddenShoppingItems(){data.shoppingHidden={};save();render()}
 function clearShoppingChecks(){data.shoppingChecks={};save();render()}
 function clearManualShopping(){if(!data.shoppingManual?.length)return;if(!confirm("Remove all manually added shopping items?"))return;data.shoppingManual=[];save();render()}
 
