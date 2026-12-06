@@ -1,20 +1,23 @@
-# My Fitness — personal workout tracker
+My Fitness — Version 6
 
-## Included
-- Four separate training days: Chest, Back, Legs and Abs
-- Per-exercise, per-set weight (kg), reps and completion tracking
-- Workout dates and completed-session calendar
-- Bodyweight history
-- Daily calories, protein, carbs and fat
-- Monthly recap and JSON data export
-- Automatic saving in the browser on this device
-- Basic offline support after first load
+What's included:
+- Progress dashboard with workout, bodyweight, calorie and water summaries.
+- Personal records based on the heaviest completed weighted set for each exercise.
+- Monthly fitness report with a working month selector.
+- Workout calendar with completed workout days marked.
+- Daily water tracker with a configurable goal.
+- Meal prep planner with breakfast, lunch, dinner and snack slots.
+- 36 shrimp-free recipes with ingredients, preparation steps and estimated macros.
+- Shopping list generated from planned recipes for one day or a 7-day period.
+- Manual shopping-list items and check-off tracking.
+- Four-day Chest, Back, Legs and Abs workout programme with exercise alternatives.
+- Automatic saving of workouts, bodyweight, nutrition, meal plans, water and shopping progress.
+- JSON data export and a reset option.
 
-## Install on iPhone
-A Progressive Web App must be served from an HTTPS website to be installed as an app.
-1. Publish the contents of this folder to a static HTTPS host (for example GitHub Pages).
-2. Open the published HTTPS address in Safari on your iPhone.
-3. Tap Share → Add to Home Screen → Add.
+Data compatibility:
+- V6 deliberately keeps the same local storage key as V5 (myFitnessData_v1), so existing V5 workout and nutrition history is retained on the same device/browser.
+- Keep your V5 installation and export a backup before updating as a precaution.
+- The app stores data locally on the device; it does not sync automatically between devices.
 
-## Important
-This starter version stores data locally in Safari on the device. It does not sync between devices or provide cloud backup. Use **Progress → Export my data** periodically to keep a backup. The sample exercise programme is editable in `index.html`; exercise selection and target reps are starting suggestions, not verified personal lifting records.
+Update:
+Replace index.html, sw.js and manifest.json in the existing hosted app repository with the V6 files, then refresh the app in Safari. If the old version remains visible, close the installed app and reopen it after the service worker updates.

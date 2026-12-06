@@ -1,10 +1,10 @@
 {
-  "name": "My Fitness",
-  "short_name": "My Fitness",
+  "name": "My Fitness V6",
+  "short_name": "Fitness V6",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#111827",
-  "description": "Personal workout, weight and nutrition tracker",
+  "description": "Personal workout, progress, water, meal prep, recipes and shopping tracker",
   "icons": []
 }

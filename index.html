@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>My Fitness</title>
+<title>My Fitness V6</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#0b1220;--panel:#151f30;--panel2:#202d40;--text:#f4f7fb;--muted:#a9b6c8;--accent:#8de0b0;--line:#2c3a4e;--red:#ff9b9b}
@@ -12,7 +12,7 @@
 header{padding:22px 18px 16px;background:linear-gradient(145deg,#17263b,#101827);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
 h1{font-size:22px;margin:0;font-weight:850;letter-spacing:1px}header p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.5px}
 main{max-width:680px;margin:auto;padding:16px}.nav{position:fixed;bottom:0;left:0;right:0;background:#111b2b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:10}
-.nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5px 2px;flex:1}.nav button.active{color:var(--accent);font-weight:800}.nav span{display:block;font-size:19px;margin-bottom:3px}
+.nav button{background:none;color:var(--muted);border:0;font-size:10px;padding:5px 1px;flex:1;min-width:0}.nav button.active{color:var(--accent);font-weight:800}.nav span{display:block;font-size:19px;margin-bottom:3px}
 h2{font-size:22px;margin:6px 0 14px}h3{font-size:16px;margin:0 0 8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:12px}.stat small,.muted,small{color:var(--muted)}.big{font-size:25px;font-weight:800;margin-top:5px}
@@ -23,6 +23,7 @@ button:disabled{opacity:.45}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:8px}.pill{font-size:11px;border-radius:99px;background:#1d3b32;color:var(--accent);padding:5px 9px}
 input,select{width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:16px;min-width:0}
 label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+.shopitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin:0}.shopitem input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}.shopitem span{display:grid;gap:3px;flex:1}.shopitem small{font-size:11px;color:var(--muted)}
 .exercise{border-top:1px solid var(--line);padding:13px 0}.exercise:first-child{border-top:0}.set{display:grid;grid-template-columns:34px 1fr 1fr 42px;gap:7px;align-items:end;margin:8px 0}.set .n{color:var(--muted);font-size:12px;padding-bottom:12px}.set input{padding:9px}.check{height:40px;width:42px;padding:0;border-radius:9px}
 .tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.tabs button{white-space:nowrap}.daycard{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);margin:8px 0;padding:14px;border-radius:14px}.daynum{background:var(--panel2);border-radius:10px;padding:10px 13px;font-weight:800}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calcell{min-height:43px;background:var(--panel2);border-radius:8px;display:grid;place-items:center;font-size:13px}.calcell.done{background:#1d4939;color:var(--accent);font-weight:800}.calhead{color:var(--muted);text-align:center;font-size:11px;padding:6px}
@@ -32,12 +33,14 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1>MY FITNESS</h1><p>YOUR PERSONAL TRAINING SPACE</p></div><span class="pill">PERSONAL TRACKER</span></div></header>
+<header><div class="row"><div><h1>MY FITNESS</h1><p>YOUR PERSONAL TRAINING SPACE · VERSION 6</p></div><span class="pill">PERSONAL TRACKER</span></div></header>
 <main id="app"></main>
 <nav class="nav">
 <button data-tab="home" class="active"><span>⌂</span>Home</button>
 <button data-tab="workouts"><span>🏋</span>Train</button>
 <button data-tab="nutrition"><span>🥗</span>Nutrition</button>
+<button data-tab="recipes"><span>🍽</span>Recipes</button>
+<button data-tab="shopping"><span>🛒</span>Shop</button>
 <button data-tab="calendar"><span>▦</span>Calendar</button>
 <button data-tab="progress"><span>↗</span>Progress</button>
 </nav>
@@ -49,10 +52,60 @@ const PROGRAM=[
 {name:"Legs",focus:"Quads, hamstrings, glutes + calves",ex:[["Squats",3,8,10],["Romanian Deadlift",3,8,10],["Leg Press",3,10,12],["Leg Extension",3,12,15],["Leg Curl",3,10,15],["Calf Raises",3,12,15]]},
 {name:"Abs",focus:"Core + stability",ex:[["Cable Crunches",3,12,15],["Hanging Leg Raises",3,8,12],["Reverse Crunches",3,12,15],["Ab Wheel",3,6,10],["Plank (seconds)",3,30,60]]}
 ];
+
+const EXERCISE_OPTIONS = {
+0:[["Bench Press","Barbell Bench Press","Dumbbell Flat Press","Smith Machine Bench Press","Machine Chest Press"],["Incline Dumbbell Press","Incline Barbell Press","Incline Smith Press","Incline Machine Press"],["Chest Fly","Cable Fly High-to-Low","Cable Fly Low-to-High","Pec Deck","Dumbbell Fly"],["Machine Chest Press","Push-ups","Decline Machine Press","Dumbbell Flat Press"],["Cable Crossover","Pec Deck","Single-arm Cable Fly","Dumbbell Fly"],["Lateral Raises","Cable Lateral Raise","Machine Lateral Raise","Dumbbell Lateral Raise"],["Triceps Pushdown","Rope Pushdown","Straight-bar Pushdown","Overhead Cable Extension","Single-arm Cable Pushdown"]],
+1:[["Pull-ups / Assisted Pull-ups","Assisted Pull-ups","Neutral-grip Pull-ups","Wide-grip Lat Pulldown"],["Lat Pulldown","Close-grip Lat Pulldown","Neutral-grip Lat Pulldown","Single-arm Lat Pulldown"],["Seated Cable Row","Close-grip Cable Row","Wide-grip Cable Row","Chest-supported Machine Row"],["Chest-supported Row","T-bar Row","One-arm Dumbbell Row","Barbell Row"],["Face Pulls","Reverse Pec Deck","Cable Rear-delt Fly","Dumbbell Rear-delt Fly"],["Dumbbell Curls","Cable Biceps Curl","Bayesian Cable Curl","EZ-bar Curl","Hammer Curl"]],
+2:[["Squats","Barbell Back Squat","Goblet Squat","Hack Squat","Smith Machine Squat"],["Romanian Deadlift","Dumbbell Romanian Deadlift","Conventional Deadlift","Hip Thrust"],["Leg Press","45-degree Leg Press","Horizontal Leg Press","Bulgarian Split Squat"],["Leg Extension","Single-leg Extension","Sissy Squat"],["Leg Curl","Seated Leg Curl","Lying Leg Curl","Nordic Curl"],["Calf Raises","Standing Calf Raise","Seated Calf Raise","Leg Press Calf Raise"]],
+3:[["Cable Crunches","Machine Crunches","Weighted Crunches","Decline Sit-ups"],["Hanging Leg Raises","Captain's Chair Knee Raises","Lying Leg Raises","Reverse Crunches"],["Reverse Crunches","Weighted Sit-ups","Dead Bug","Bicycle Crunches"],["Ab Wheel","Stability Ball Rollout","Plank Walkouts","Body Saw"],["Plank (seconds)","Side Plank","Weighted Plank","Dead Bug"]]
+};
+const RECIPES = [
+{name:"Banana Peanut Butter Oats",goal:"Bulking",type:"Breakfast",time:"5 min",ingredients:["80 g oats","250 ml high-protein milk","1 banana","20 g peanut butter","10 g honey"],steps:"Mix oats and milk, then top with sliced banana, peanut butter and honey.",cal:690,p:33,c:91,f:22},
+{name:"Chicken Rice Power Bowl",goal:"Bulking",type:"Lunch",time:"25 min",ingredients:["180 g chicken breast","100 g dry rice","1 tbsp olive oil","100 g broccoli","Soy sauce, garlic and pepper"],steps:"Cook rice. Season and pan-cook chicken in olive oil until fully cooked. Steam broccoli and serve together.",cal:760,p:58,c:91,f:16},
+{name:"Beef & Sweet Potato Bowl",goal:"Bulking",type:"Dinner",time:"30 min",ingredients:["150 g lean beef mince","300 g sweet potato","100 g Greek yogurt","1 tsp olive oil","Paprika, salt and pepper"],steps:"Roast cubed sweet potato with oil and seasoning. Brown beef thoroughly and serve with Greek yogurt.",cal:680,p:43,c:72,f:23},
+{name:"Greek Yogurt Berry Bowl",goal:"Cutting",type:"Breakfast",time:"5 min",ingredients:["250 g 0% Greek yogurt","100 g mixed berries","20 g oats","10 g chia seeds"],steps:"Add yogurt to a bowl and top with berries, oats and chia seeds.",cal:315,p:30,c:37,f:6},
+{name:"Lemon Chicken Salad",goal:"Cutting",type:"Lunch",time:"20 min",ingredients:["150 g chicken breast","100 g mixed salad leaves","150 g cucumber and tomato","50 g light cottage cheese","Lemon juice and herbs"],steps:"Cook seasoned chicken until fully cooked. Slice and serve over vegetables with cottage cheese and lemon.",cal:330,p:48,c:17,f:7},
+{name:"Salmon & Greens",goal:"Cutting",type:"Dinner",time:"20 min",ingredients:["130 g salmon fillet","200 g broccoli","150 g courgette","Lemon, dill, salt and pepper"],steps:"Cook salmon through. Steam broccoli and sauté courgette; finish with lemon and dill.",cal:420,p:34,c:19,f:23},
+{name:"High-Protein Overnight Oats",goal:"Muscle Building",type:"Breakfast",time:"5 min + chilling",ingredients:["60 g oats","200 g skyr","100 ml milk","100 g strawberries","10 g honey"],steps:"Mix oats, skyr and milk in a jar. Refrigerate overnight and add strawberries and honey before eating.",cal:465,p:34,c:67,f:7},
+{name:"Turkey Pasta",goal:"Muscle Building",type:"Lunch",time:"25 min",ingredients:["100 g dry whole-wheat pasta","150 g lean turkey mince","150 g tomato passata","10 g parmesan","Italian herbs and garlic"],steps:"Cook pasta. Brown turkey, add passata and herbs, simmer until cooked through, then combine with pasta and parmesan.",cal:610,p:49,c:76,f:12},
+{name:"Cottage Cheese Egg Toast",goal:"Muscle Building",type:"Dinner",time:"15 min",ingredients:["2 eggs","100 g cottage cheese","2 slices whole-grain bread","Handful of spinach","Salt, pepper and chilli flakes"],steps:"Scramble eggs with spinach. Toast bread and serve with cottage cheese and eggs.",cal:480,p:34,c:43,f:18}
+,
+{name:"Chocolate Banana Protein Smoothie",goal:"Bulking",type:"Smoothie",time:"5 min",ingredients:["300 ml high-protein milk","1 banana","30 g whey protein","30 g oats","15 g peanut butter","1 tsp cocoa powder"],steps:"Blend everything until smooth. Add a little extra milk if you prefer a thinner smoothie.",cal:610,p:48,c:68,f:17},
+{name:"Tuna Cheese Toasts",goal:"Bulking",type:"Snack",time:"10 min",ingredients:["1 can tuna in water, drained (120 g)","2 slices whole-grain bread","30 g grated cheese","2 tbsp Greek yogurt","Lemon juice and black pepper"],steps:"Mix tuna with Greek yogurt, lemon and pepper. Spoon onto toast, add cheese and grill until melted.",cal:430,p:42,c:39,f:11},
+{name:"Quick Chicken Pesto Wrap",goal:"Bulking",type:"Quick meal",time:"15 min",ingredients:["1 large tortilla wrap","140 g cooked chicken breast","25 g pesto","30 g mozzarella","Handful of spinach"],steps:"Spread pesto over the wrap. Add chicken, mozzarella and spinach, fold and toast in a pan until golden and hot.",cal:590,p:48,c:49,f:22},
+{name:"Strawberry Skyr Smoothie",goal:"Cutting",type:"Smoothie",time:"5 min",ingredients:["200 g plain skyr","150 g strawberries","100 ml water or unsweetened milk","A few ice cubes (optional)"],steps:"Blend all ingredients until smooth. Use water for a lighter version or milk for a creamier texture.",cal:190,p:24,c:22,f:1},
+{name:"Cottage Cheese Cucumber Bowl",goal:"Cutting",type:"Snack",time:"5 min",ingredients:["200 g low-fat cottage cheese","100 g cucumber","Cherry tomatoes","Fresh dill","Black pepper and lemon"],steps:"Chop the vegetables and mix with cottage cheese, dill, pepper and lemon.",cal:190,p:25,c:13,f:4},
+{name:"Fast Turkey Lettuce Cups",goal:"Cutting",type:"Quick meal",time:"15 min",ingredients:["150 g lean turkey mince","4–5 large lettuce leaves","100 g diced vegetables","1 tbsp soy sauce","Garlic and ginger"],steps:"Cook turkey mince with garlic and ginger until fully cooked. Add soy sauce and vegetables, then spoon into lettuce leaves.",cal:280,p:38,c:15,f:7},
+{name:"Berry Oat Protein Smoothie",goal:"Muscle Building",type:"Smoothie",time:"5 min",ingredients:["250 ml milk","100 g mixed berries","30 g whey protein","40 g oats","1 tsp honey"],steps:"Blend all ingredients until creamy. Adjust the thickness with a splash of milk.",cal:470,p:39,c:57,f:10},
+{name:"Egg & Hummus Pita",goal:"Muscle Building",type:"Snack",time:"12 min",ingredients:["1 whole-wheat pita","2 boiled eggs","30 g hummus","Handful of spinach","Paprika and black pepper"],steps:"Halve the pita and spread hummus inside. Add sliced boiled eggs and spinach, then season.",cal:390,p:21,c:39,f:16},
+{name:"15-Minute Beef Noodle Bowl",goal:"Muscle Building",type:"Quick meal",time:"15 min",ingredients:["120 g lean beef strips","75 g dry egg noodles","150 g stir-fry vegetables","1 tbsp soy sauce","Garlic and ginger"],steps:"Cook noodles. Stir-fry beef until cooked to your preference, add vegetables, garlic, ginger and soy sauce, then toss with noodles.",cal:520,p:35,c:62,f:13}
+,
+{name:"Apple Cinnamon Protein Pancakes",goal:"Bulking",type:"Breakfast",time:"15 min",ingredients:["2 eggs","60 g oats","1 banana","100 g Greek yogurt","1 small apple","Cinnamon"],steps:"Blend eggs, oats and banana. Cook small pancakes in a non-stick pan. Serve with Greek yogurt, diced apple and cinnamon.",cal:590,p:34,c:78,f:16},
+{name:"Creamy Chicken Pesto Pasta",goal:"Bulking",type:"Lunch",time:"20 min",ingredients:["100 g dry pasta","150 g chicken breast","25 g pesto","40 g light cream cheese","Handful of spinach"],steps:"Cook pasta. Pan-cook chicken until fully cooked, stir in pesto and cream cheese, then fold through pasta and spinach.",cal:720,p:55,c:78,f:20},
+{name:"Beef Burrito Bowl",goal:"Bulking",type:"Dinner",time:"20 min",ingredients:["150 g lean beef mince","100 g dry rice","80 g black beans","50 g corn","Salsa and cumin"],steps:"Cook rice. Brown beef with cumin, heat beans and corn, then serve together with salsa.",cal:760,p:46,c:105,f:17},
+{name:"Peanut Butter Date Shake",goal:"Bulking",type:"Smoothie",time:"5 min",ingredients:["250 ml milk","1 banana","2 dates","20 g peanut butter","20 g whey protein","Ice (optional)"],steps:"Blend all ingredients until smooth. Add water or milk to adjust thickness.",cal:520,p:34,c:65,f:16},
+{name:"Cheesy Turkey Quesadilla",goal:"Bulking",type:"Quick meal",time:"12 min",ingredients:["1 large tortilla","120 g cooked turkey breast","40 g grated cheese","40 g black beans","Salsa"],steps:"Fill half the tortilla with turkey, cheese and beans. Fold and toast on both sides until crisp and the cheese melts. Serve with salsa.",cal:560,p:48,c:52,f:17},
+{name:"Skyr & Granola Pot",goal:"Bulking",type:"Snack",time:"3 min",ingredients:["200 g skyr","40 g granola","1 kiwi","10 g honey"],steps:"Layer skyr with granola and sliced kiwi. Drizzle with honey.",cal:390,p:26,c:57,f:7},
+{name:"Spinach Feta Egg Muffins",goal:"Cutting",type:"Breakfast",time:"20 min",ingredients:["2 eggs","100 g egg whites","40 g spinach","25 g feta","Black pepper"],steps:"Whisk eggs and egg whites. Fold in chopped spinach and feta. Bake in muffin cups at 180°C until set, about 15 minutes.",cal:245,p:29,c:4,f:12},
+{name:"Tuna Chickpea Salad",goal:"Cutting",type:"Lunch",time:"10 min",ingredients:["120 g tuna in water, drained","80 g chickpeas","Cucumber and tomato","Lemon juice","Parsley"],steps:"Rinse chickpeas and combine with tuna and chopped vegetables. Finish with lemon and parsley.",cal:340,p:38,c:31,f:5},
+{name:"Turkey Meatballs with Courgette",goal:"Cutting",type:"Dinner",time:"25 min",ingredients:["160 g lean turkey mince","1 small courgette","150 g tomato passata","Garlic and Italian herbs","10 g parmesan"],steps:"Shape turkey into small meatballs and bake or pan-cook until fully cooked. Simmer in passata and serve with sautéed courgette and parmesan.",cal:360,p:43,c:22,f:10},
+{name:"Chocolate Skyr Mousse",goal:"Cutting",type:"Snack",time:"3 min",ingredients:["200 g plain skyr","1 tsp cocoa powder","A few drops vanilla","100 g raspberries"],steps:"Stir cocoa and vanilla into skyr until smooth. Top with raspberries.",cal:185,p:23,c:20,f:1},
+{name:"Chicken Fajita Lettuce Bowl",goal:"Cutting",type:"Quick meal",time:"15 min",ingredients:["150 g chicken breast","1 bell pepper","1/2 red onion","Lettuce leaves","Fajita seasoning and lime"],steps:"Slice chicken and vegetables. Cook chicken fully, add vegetables and seasoning, then serve over lettuce with lime.",cal:295,p:42,c:18,f:6},
+{name:"Mango Lassi Protein Smoothie",goal:"Cutting",type:"Smoothie",time:"5 min",ingredients:["150 g frozen mango","150 g plain skyr","100 ml water","Cardamom","A squeeze of lime"],steps:"Blend everything until smooth. Add more water for a thinner drink.",cal:210,p:19,c:32,f:1},
+{name:"Cinnamon Roll Overnight Oats",goal:"Muscle Building",type:"Breakfast",time:"5 min + chilling",ingredients:["60 g oats","150 g skyr","100 ml milk","1 tsp chia seeds","Cinnamon","1 tsp maple syrup"],steps:"Mix oats, skyr, milk, chia and cinnamon in a jar. Chill overnight and finish with maple syrup.",cal:420,p:28,c:61,f:8},
+{name:"Chicken Burrito Pasta",goal:"Muscle Building",type:"Lunch",time:"20 min",ingredients:["85 g dry pasta","130 g chicken breast","80 g black beans","100 g tomato salsa","Paprika and cumin"],steps:"Cook pasta. Cook seasoned chicken until fully cooked, then combine with beans, salsa and pasta.",cal:590,p:48,c:78,f:9},
+{name:"Pork Tenderloin with Potatoes",goal:"Muscle Building",type:"Dinner",time:"25 min",ingredients:["160 g pork tenderloin","250 g baby potatoes","Green beans","1 tsp olive oil","Rosemary and garlic"],steps:"Roast or boil potatoes. Season and pan-sear pork until safely cooked through, rest briefly, and serve with green beans.",cal:510,p:43,c:52,f:14},
+{name:"Vanilla Berry Cheesecake Bowl",goal:"Muscle Building",type:"Snack",time:"5 min",ingredients:["150 g cottage cheese","100 g Greek yogurt","100 g berries","1 plain biscuit, crushed","Vanilla"],steps:"Mix cottage cheese, yogurt and vanilla until creamy. Top with berries and crushed biscuit.",cal:300,p:29,c:30,f:7},
+{name:"Salmon Avocado Rice Bowl",goal:"Muscle Building",type:"Quick meal",time:"15 min",ingredients:["120 g cooked salmon","150 g cooked rice","1/4 avocado","Cucumber","Soy sauce and lime"],steps:"Flake cooked salmon over warm rice. Add avocado and cucumber, then season with soy sauce and lime.",cal:520,p:32,c:55,f:19},
+{name:"Coffee Banana Protein Shake",goal:"Muscle Building",type:"Smoothie",time:"5 min",ingredients:["200 ml milk","1 banana","25 g whey protein","1 shot cooled espresso","20 g oats"],steps:"Blend all ingredients until creamy. Add ice if you like it colder.",cal:390,p:32,c:52,f:7}
+
+
+];
+
 const KEY="myFitnessData_v1";
 let data=load();
 let tab="home",selectedDay=0,workDate=localDate(),monthCursor=new Date();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{logs:{},weights:[],nutrition:{}}}catch(e){return {logs:{},weights:[],nutrition:{}}}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],water:{},...d}}catch(e){return {logs:{},weights:[],nutrition:{},exerciseChoices:{},mealPlans:{},targets:{},shoppingChecks:{},shoppingManual:[],water:{}}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function localDate(d=new Date()){let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -68,6 +121,8 @@ function render(){
  if(tab==="home")app.innerHTML=home();
  if(tab==="workouts")app.innerHTML=workouts();
  if(tab==="nutrition")app.innerHTML=nutrition();
+  if(tab==="recipes")app.innerHTML=recipes();
+ if(tab==="shopping")app.innerHTML=shopping();
  if(tab==="calendar")app.innerHTML=calendar();
  if(tab==="progress")app.innerHTML=progress();
 }
@@ -76,8 +131,9 @@ function home(){
  return `<h2>Dashboard</h2><div class="grid">
  <div class="stat"><small>Latest bodyweight</small><div class="big">${esc(lastWeight)} <small>kg</small></div></div>
  <div class="stat"><small>Today's calories</small><div class="big">${esc(n.calories||"0")} <small>kcal</small></div></div></div>
- <div class="card"><div class="row"><h3>This week's training</h3><span class="pill">${todayDone.length}/4 today</span></div><div class="stack">${PROGRAM.map((p,i)=>`<div class="row"><span>${p.name}</span><span class="muted">${completedForDate(today).includes(i)?"✓ Completed":"Not logged today"}</span></div><div class="progress"><i style="width:${completedForDate(today).includes(i)?100:0}%"></i></div>`).join("")}</div></div>
+ <div class="card"><div class="row"><h3>Today's training</h3><span class="pill">${todayDone.length}/4 completed</span></div><div class="stack">${PROGRAM.map((p,i)=>`<div class="row"><span>${p.name}</span><span class="muted">${completedForDate(today).includes(i)?"✓ Completed":"Not logged today"}</span></div><div class="progress"><i style="width:${completedForDate(today).includes(i)?100:0}%"></i></div>`).join("")}</div></div>
  <h3>Your programme</h3>${PROGRAM.map((p,i)=>`<button class="daycard" onclick="openDay(${i})"><span class="daynum">${i+1}</span><span style="flex:1"><b>${p.name}</b><br><small>${p.ex.length} exercises · ${p.focus}</small></span><span>›</span></button>`).join("")}
+ <div class="card"><div class="row"><div><h3>Daily water tracker</h3><small>Goal: ${Number(data.waterGoals?.[today]||2500)} ml</small></div><span class="pill">💧 ${Number(data.water?.[today]||0)} ml</span></div><div class="progress" style="margin:12px 0"><i style="width:${Math.min(100,Number(data.water?.[today]||0)/Number(data.waterGoals?.[today]||2500)*100)}%"></i></div><div class="actions"><button onclick="addWater(250)">+250 ml</button><button onclick="addWater(500)">+500 ml</button><button class="secondary" onclick="setWaterGoal()">Set goal</button></div><p class="hint">Tap to log water throughout the day.</p></div>
  <div class="card"><h3>Quick bodyweight log</h3><form onsubmit="addWeight(event)"><div class="row"><div style="flex:1"><label>Weight (kg)</label><input id="bodyweight" type="number" step=".1" placeholder="e.g. 69.2" required></div><div style="padding-top:18px"><button>Save</button></div></div></form></div>`;
 }
 function openDay(i){selectedDay=i;tab="workouts";render()}
@@ -86,22 +142,120 @@ function workouts(){
  return `<h2>Workout tracker</h2><div class="tabs">${PROGRAM.map((x,i)=>`<button class="${i===selectedDay?"":"secondary"}" onclick="selectedDay=${i};render()">${x.name}</button>`).join("")}</div>
  <div class="card"><div class="row"><div><h3>${p.name} day</h3><small>${p.focus}</small></div><span class="pill">${p.ex.length} exercises</span></div>
  <div style="margin:14px 0"><label>Workout date</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()"></div>
- ${p.ex.map((ex,e)=>`<div class="exercise"><div class="row"><b>${ex[0]}</b><small>${ex[1]} × ${ex[2]}–${ex[3]}</small></div>${Array.from({length:ex[1]},(_,s)=>{let k=logKey(workDate,selectedDay,e,s),v=getLog(k);return `<div class="set"><span class="n">Set ${s+1}</span><div><label>Weight kg</label><input type="number" step=".5" placeholder="kg" value="${esc(v.weight)}" onchange="setField('${k}','weight',this.value)"></div><div><label>${ex[0].includes("Plank")?"Seconds":"Reps"}</label><input type="number" placeholder="${ex[2]}" value="${esc(v.reps)}" onchange="setField('${k}','reps',this.value)"></div><button class="check ${v.done?"":"secondary"}" onclick="toggleSet('${k}')">${v.done?"✓":"○"}</button></div>`}).join("")}</div>`).join("")}
- <div class="actions"><button onclick="finishWorkout()">Finish workout</button><button class="secondary" onclick="clearWorkout()">Clear this day's entries</button></div></div><p class="hint">Your entries save automatically on this device. Previous sessions remain available by changing the workout date.</p>`;
+ ${p.ex.map((ex,e)=>{let options=EXERCISE_OPTIONS[selectedDay][e]||[ex[0]],chosen=data.exerciseChoices?.[`${selectedDay}|${e}`]||ex[0];return `<div class="exercise"><div class="row"><b>Exercise ${e+1}</b><small>${ex[1]} × ${ex[2]}–${ex[3]}</small></div><label>Choose exercise</label><select onchange="chooseExercise(${selectedDay},${e},this.value)">${[...new Set([ex[0],...options])].map(name=>`<option value="${esc(name)}" ${name===chosen?"selected":""}>${esc(name)}</option>`).join("")}</select>${Array.from({length:ex[1]},(_,s)=>{let k=logKey(workDate,selectedDay,e,s),v=getLog(k);return `<div class="set"><span class="n">Set ${s+1}</span><div><label>Weight kg</label><input type="number" step=".5" placeholder="kg" value="${esc(v.weight)}" onchange="setField('${k}','weight',this.value)"></div><div><label>${chosen.includes("Plank")?"Seconds":"Reps"}</label><input type="number" placeholder="${ex[2]}" value="${esc(v.reps)}" onchange="setField('${k}','reps',this.value)"></div><button class="check ${v.done?"":"secondary"}" onclick="toggleSet('${k}')">${v.done?"✓":"○"}</button></div>`}).join("")}</div>`}).join("")} <div class="actions"><button onclick="finishWorkout()">Finish workout</button><button class="secondary" onclick="clearWorkout()">Clear this day's entries</button></div></div><p class="hint">Your entries save automatically on this device. Previous sessions remain available by changing the workout date.</p>`;
 }
+
+function chooseExercise(day,slot,name){
+ if(!data.exerciseChoices)data.exerciseChoices={};
+ data.exerciseChoices[`${day}|${slot}`]=name;
+ save();render();
+}
+function recipes(){
+ let goal=window.recipeGoal||"All",kind=window.recipeType||"All";
+ let list=RECIPES.filter(r=>(goal==="All"||r.goal===goal)&&(kind==="All"||r.type===kind));
+ let types=["All",...new Set(RECIPES.map(r=>r.type))];
+ return `<h2>Recipe library</h2><p class="hint">${RECIPES.length} meal ideas — all shrimp-free. Ingredients, steps and estimated macros per serving.</p>
+ <div class="tabs">${["All","Bulking","Cutting","Muscle Building"].map(g=>`<button class="${goal===g?"":"secondary"}" onclick="window.recipeGoal='${g}';render()">${g}</button>`).join("")}</div>
+ <div class="tabs">${types.map(t=>`<button class="${kind===t?"":"secondary"}" onclick="window.recipeType='${t}';render()">${t}</button>`).join("")}</div>
+ ${list.map(r=>`<div class="card"><div class="row"><div><span class="pill">${r.type} · ${r.goal}</span><h3 style="margin-top:9px">${r.name}</h3></div><small>${r.time}</small></div>
+ <div class="grid" style="margin:12px 0"><div class="stat"><small>Calories</small><div class="big">${r.cal}</div><small>kcal</small></div><div class="stat"><small>Protein</small><div class="big">${r.p}g</div></div><div class="stat"><small>Carbs</small><div class="big">${r.c}g</div></div><div class="stat"><small>Fat</small><div class="big">${r.f}g</div></div></div>
+ <details><summary><b>Ingredients & preparation</b></summary><p><b>Ingredients (1 serving)</b></p><ul>${r.ingredients.map(x=>`<li>${x}</li>`).join("")}</ul><p><b>How to make it</b></p><p>${r.steps}</p><small>Macros are estimates and vary by brand and ingredient choice.</small></details></div>`).join("")}
+ <p class="hint">Choose a goal and meal type above to narrow the list. All recipes are free of shrimp.</p>`;
+}
+
+function shoppingDates(){
+ let start=workDate,days=window.shoppingRange===7?7:1,base=new Date(start+"T12:00:00");
+ return Array.from({length:days},(_,i)=>{let d=new Date(base);d.setDate(d.getDate()+i);return localDate(d)});
+}
+function ingredientInfo(raw){
+ let text=String(raw).trim().replace(/\s+/g," ");
+ let m=text.match(/^(\d+(?:[.,]\d+)?)(?:\s*(g|kg|ml|l|tbsp|tsp|slices?|cans?))?\s+(.+)$/i);
+ if(!m)return {key:text.toLowerCase(),name:text,amount:null,unit:"",display:text};
+ let amount=Number(m[1].replace(",",".")),unit=(m[2]||"").toLowerCase(),name=m[3].trim();
+ if(unit==="kg"){amount*=1000;unit="g"} if(unit==="l"){amount*=1000;unit="ml"}
+ let key=name.toLowerCase().replace(/\s+/g," ")+"|"+unit;
+ return {key,name,amount,unit,display:text};
+}
+function ingredientCategory(name){
+ let n=name.toLowerCase();
+ if(/chicken|beef|turkey|pork|salmon|tuna|\beggs?\b/.test(n))return "Meat, fish & eggs";
+ if(/milk|yogurt|skyr|cheese|cottage|parmesan|mozzarella|feta|cream|whey|protein powder/.test(n))return "Dairy & chilled";
+ if(/banana|apple|berries|strawberr|raspberr|kiwi|mango|avocado|lemon|lime|date/.test(n))return "Fruit";
+ if(/broccoli|courgette|zucchini|cucumber|tomato|spinach|lettuce|pepper|onion|vegetable|salad|green beans|corn/.test(n))return "Vegetables";
+ if(/oats|rice|pasta|noodle|bread|pita|tortilla|wrap|potato|beans|chickpea|granola|biscuit/.test(n))return "Grains & pulses";
+ return "Pantry, herbs & other";
+}
+function buildShoppingItems(){
+ let dates=shoppingDates(),combined=new Map();
+ dates.forEach(date=>{
+  let plan=data.mealPlans?.[date]||{};
+  Object.values(plan).forEach(recipeName=>{
+   let recipe=RECIPES.find(r=>r.name===recipeName); if(!recipe)return;
+   recipe.ingredients.forEach(raw=>{
+    let x=ingredientInfo(raw),old=combined.get(x.key);
+    if(old && old.amount!==null && x.amount!==null){old.amount+=x.amount;old.sources.add(recipe.name)}
+    else if(!old){combined.set(x.key,{...x,sources:new Set([recipe.name])})}
+    else {old.sources.add(recipe.name)}
+   });
+  });
+ });
+ return [...combined.values()].map(x=>({...x,category:ingredientCategory(x.name),label:x.amount===null?x.name:`${Number(x.amount.toFixed(2))}${x.unit?" "+x.unit:""} ${x.name}`,sources:[...x.sources]})).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+}
+function shopping(){
+ let dates=shoppingDates(),items=buildShoppingItems(),manual=data.shoppingManual||[],checked=data.shoppingChecks||{};
+ let groups=["Meat, fish & eggs","Dairy & chilled","Fruit","Vegetables","Grains & pulses","Pantry, herbs & other"];
+ let total=items.length+manual.length,done=[...items.map(x=>checked[x.key]),...manual.map(x=>checked["manual:"+x.id])].filter(Boolean).length;
+ return `<h2>Shopping list</h2><div class="card"><div class="row"><div><h3>Build your list</h3><small>${window.shoppingRange===7?"7-day plan":"Selected day"} · ${dates[0]}${dates.length>1?" to "+dates[dates.length-1]:""}</small></div><span class="pill">${total} items</span></div>
+ <div class="tabs" style="margin:12px 0"><button class="${(window.shoppingRange||1)===1?"":"secondary"}" onclick="window.shoppingRange=1;render()">1 day</button><button class="${window.shoppingRange===7?"":"secondary"}" onclick="window.shoppingRange=7;render()">7 days</button></div>
+ <label>${window.shoppingRange===7?"First day of your shopping week":"Meal plan date"}</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()">
+ <p class="hint">Choose meals in Nutrition first. Ingredients from your planned recipes are collected here and matching quantities are combined.</p>
+ <div class="grid"><div class="stat"><small>Items to buy</small><div class="big">${total}</div></div><div class="stat"><small>Checked off</small><div class="big">${done}</div></div></div>
+ ${items.length===0?`<p class="muted" style="margin-top:14px">No planned recipes found for this ${window.shoppingRange===7?"week":"day"} yet. Add meals in Nutrition to generate your list.</p>`:groups.map(group=>{let rows=items.filter(x=>x.category===group);if(!rows.length)return "";return `<div style="margin-top:18px"><h3>${group}</h3>${rows.map(x=>`<label class="shopitem"><input type="checkbox" ${checked[x.key]?"checked":""} onchange="toggleShopping('${esc(x.key)}',this.checked)"><span><b>${esc(x.label)}</b><small>${esc(x.sources.join(", "))}</small></span></label>`).join("")}</div>`}).join("")}
+ ${manual.length?`<div style="margin-top:18px"><h3>Added by you</h3>${manual.map(x=>`<label class="shopitem"><input type="checkbox" ${checked["manual:"+x.id]?"checked":""} onchange="toggleShopping('manual:${x.id}',this.checked)"><span><b>${esc(x.name)}</b><small>${esc(x.category||"Personal item")}</small></span><button type="button" class="ghost" onclick="removeShoppingItem('${x.id}')">×</button></label>`).join("")}</div>`:""}
+ <form onsubmit="addShoppingItem(event)" class="stack" style="margin-top:18px"><label>Add your own item</label><div class="row"><input id="newShopItem" placeholder="e.g. olive oil" required><button>Add</button></div></form>
+ <div class="row" style="margin-top:16px"><button class="secondary" onclick="clearShoppingChecks()">Uncheck all</button><button class="ghost" onclick="clearManualShopping()">Clear my items</button></div></div>`;
+}
+function toggleShopping(key,checked){if(!data.shoppingChecks)data.shoppingChecks={};data.shoppingChecks[key]=checked;save();render()}
+function addShoppingItem(e){e.preventDefault();let input=document.getElementById("newShopItem"),name=input.value.trim();if(!name)return;if(!data.shoppingManual)data.shoppingManual=[];data.shoppingManual.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:ingredientCategory(name)});save();render()}
+function removeShoppingItem(id){data.shoppingManual=(data.shoppingManual||[]).filter(x=>x.id!==id);delete data.shoppingChecks?.["manual:"+id];save();render()}
+function clearShoppingChecks(){data.shoppingChecks={};save();render()}
+function clearManualShopping(){if(!data.shoppingManual?.length)return;if(!confirm("Remove all manually added shopping items?"))return;data.shoppingManual=[];save();render()}
+
 function toggleSet(k){let v=getLog(k);setField(k,"done",!v.done);render()}
 function finishWorkout(){data.logs[`${workDate}|${selectedDay}|complete`]={done:true};save();toast("Workout saved");render()}
 function clearWorkout(){if(!confirm("Clear all entries for this workout date?"))return;Object.keys(data.logs).forEach(k=>{if(k.startsWith(`${workDate}|${selectedDay}|`))delete data.logs[k]});save();render()}
 function addWeight(e){e.preventDefault();let v=Number(document.getElementById("bodyweight").value);if(!v)return;data.weights.push({date:localDate(),value:v});save();toast("Bodyweight saved");render()}
-function nutrition(){let n=data.nutrition[workDate]||{};return `<h2>Nutrition</h2><div class="card"><label>Log date</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()"><h3 style="margin-top:16px">Daily intake</h3><form onsubmit="saveNutrition(event)"><div class="stack">
+function addWater(ml){if(!data.water)data.water={};let d=localDate();data.water[d]=Number(data.water[d]||0)+ml;save();render()}
+function setWaterGoal(){let d=localDate(),v=prompt("Daily water goal in ml",data.waterGoals?.[d]||2500);if(v===null)return;let n=Number(v);if(!n||n<1)return;if(!data.waterGoals)data.waterGoals={};data.waterGoals[d]=n;save();render()}
+
+function nutrition(){
+ let n=data.nutrition[workDate]||{},plan=data.mealPlans[workDate]||{},targets=data.targets||{};
+ let slots=["Breakfast","Lunch","Dinner","Snack"];
+ let chosen=slots.map(slot=>plan[slot]||"");
+ let planned=chosen.map(id=>RECIPES.find(r=>r.name===id)).filter(Boolean);
+ let totals={cal:planned.reduce((s,r)=>s+r.cal,0),p:planned.reduce((s,r)=>s+r.p,0),c:planned.reduce((s,r)=>s+r.c,0),f:planned.reduce((s,r)=>s+r.f,0)};
+ let options=RECIPES.map(r=>`<option value="${esc(r.name)}">${r.name} · ${r.cal} kcal / ${r.p}g protein</option>`).join("");
+ return `<h2>Nutrition & meal prep planner</h2><div class="card"><label>Plan date</label><input type="date" value="${workDate}" onchange="workDate=this.value;render()"><h3 style="margin-top:15px">Daily meal plan</h3><p class="hint">Plan breakfast, lunch, dinner and snacks for the selected date. Change the date to build a multi-day meal prep plan; your shopping list combines ingredients across 7 days.</p>
+ ${slots.map(slot=>`<div style="margin:10px 0"><label>${slot}</label><select onchange="setMeal('${slot}',this.value)"><option value="">— Choose a recipe —</option>${RECIPES.map(r=>`<option value="${esc(r.name)}" ${(plan[slot]||"")===r.name?"selected":""}>${r.name} · ${r.cal} kcal</option>`).join("")}</select></div>`).join("")}
+ <div class="grid" style="margin-top:14px"><div class="stat"><small>Planned calories</small><div class="big">${totals.cal}</div><small>kcal</small></div><div class="stat"><small>Planned protein</small><div class="big">${totals.p}g</div></div><div class="stat"><small>Carbs</small><div class="big">${totals.c}g</div></div><div class="stat"><small>Fat</small><div class="big">${totals.f}g</div></div></div>
+ <div class="stack" style="margin-top:14px"><div><label>Daily calorie target (kcal)</label><input type="number" min="0" value="${esc(targets.calories||"")}" placeholder="Set your target" onchange="saveTarget('calories',this.value)"></div><div><label>Daily protein target (g)</label><input type="number" min="0" value="${esc(targets.protein||"")}" placeholder="Set your target" onchange="saveTarget('protein',this.value)"></div></div>
+ ${targets.calories?`<p class="hint">Calories: ${totals.cal} / ${esc(targets.calories)} kcal (${Math.round(totals.cal/Number(targets.calories)*100)}%)</p>`:""}${targets.protein?`<p class="hint">Protein: ${totals.p} / ${esc(targets.protein)} g (${Math.round(totals.p/Number(targets.protein)*100)}%)</p>`:""}
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="clearMealPlan()">Clear this day's meal plan</button></div>
+ <div class="card"><h3>Actual daily intake</h3><p class="hint">Record what you actually ate; this stays separate from the planned meals.</p><form onsubmit="saveNutrition(event)"><div class="stack">
  ${[["calories","Calories (kcal)"],["protein","Protein (g)"],["carbs","Carbs (g)"],["fat","Fat (g)"]].map(([k,l])=>`<div><label>${l}</label><input id="nut-${k}" type="number" min="0" value="${esc(n[k]||"")}" placeholder="0"></div>`).join("")}
- <button>Save nutrition</button></div></form></div><p class="hint">Nutrition is saved separately for each date.</p>`}
+ <button>Save actual intake</button></div></form></div>`;
+}
+function setMeal(slot,name){if(!data.mealPlans)data.mealPlans={};if(!data.mealPlans[workDate])data.mealPlans[workDate]={};data.mealPlans[workDate][slot]=name;save();render()}
+function saveTarget(key,value){if(!data.targets)data.targets={};data.targets[key]=value;save();render()}
+function clearMealPlan(){if(!confirm("Clear this day's planned meals?"))return;delete data.mealPlans[workDate];save();render()}
+
 function saveNutrition(e){e.preventDefault();let n={};["calories","protein","carbs","fat"].forEach(k=>n[k]=document.getElementById("nut-"+k).value);data.nutrition[workDate]=n;save();toast("Nutrition saved");render()}
 function calendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];let cells=names.map(n=>`<div class="calhead">${n}</div>`).join("");for(let i=0;i<offset;i++)cells+=`<div></div>`;for(let d=1;d<=days;d++){let date=localDate(new Date(y,m,d)),done=completedForDate(date).length>0;cells+=`<div class="calcell ${done?"done":""}" onclick="workDate='${date}';tab='workouts';render()">${d}${done?" ✓":""}</div>`}
  return `<h2>Training calendar</h2><div class="card"><div class="row"><button class="secondary" onclick="changeMonth(-1)">‹</button><h3>${monthCursor.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="secondary" onclick="changeMonth(1)">›</button></div><div class="calendar">${cells}</div></div><p class="hint">Tap a day to open the workout tracker for that date. Days with a completed workout are marked ✓.</p>`}
 function changeMonth(v){monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+v,1);render()}
-function progress(){let month=localDate().slice(0,7),sessions=Object.keys(data.logs).filter(k=>k.endsWith("|complete")&&k.startsWith(month)&&data.logs[k].done),weights=data.weights.filter(w=>w.date.startsWith(month)),nutritionDays=Object.keys(data.nutrition).filter(d=>d.startsWith(month));let totalSets=Object.entries(data.logs).filter(([k,v])=>k.startsWith(month)&&v.done&&!k.endsWith("|complete")).length;
- return `<h2>Monthly recap</h2><div class="card"><label>Choose month</label><input type="month" value="${month}" onchange="showMonth(this.value)"><div class="grid" style="margin-top:14px"><div class="stat"><small>Workouts completed</small><div class="big">${sessions.length}</div></div><div class="stat"><small>Sets completed</small><div class="big">${totalSets}</div></div><div class="stat"><small>Weight entries</small><div class="big">${weights.length}</div></div><div class="stat"><small>Nutrition days</small><div class="big">${nutritionDays.length}</div></div></div></div>
+function progress(){let month=localDate(monthCursor).slice(0,7),sessions=Object.keys(data.logs).filter(k=>k.endsWith("|complete")&&k.startsWith(month)&&data.logs[k].done),weights=data.weights.filter(w=>w.date.startsWith(month)),nutritionDays=Object.keys(data.nutrition).filter(d=>d.startsWith(month));let totalSets=Object.entries(data.logs).filter(([k,v])=>k.startsWith(month)&&v.done&&!k.endsWith("|complete")).length;let prs={};Object.entries(data.logs).forEach(([k,v])=>{if(!v.weight||!v.done)return;let parts=k.split("|"),day=Number(parts[1]),ex=Number(parts[2]),name=data.exerciseChoices?.[`${day}|${ex}`]||PROGRAM[day]?.ex[ex]?.[0]||"Exercise",w=Number(v.weight);if(!prs[name]||w>prs[name].weight)prs[name]={weight:w,date:parts[0]}});let waterDays=Object.entries(data.water||{}).filter(([d])=>d.startsWith(month)),waterTotal=waterDays.reduce((a,[d,v])=>a+Number(v||0),0);
+ return `<h2>Monthly fitness report</h2><div class="card"><label>Choose month</label><input type="month" value="${month}" onchange="showMonth(this.value)"><div class="grid" style="margin-top:14px"><div class="stat"><small>Workouts completed</small><div class="big">${sessions.length}</div></div><div class="stat"><small>Sets completed</small><div class="big">${totalSets}</div></div><div class="stat"><small>Weight entries</small><div class="big">${weights.length}</div></div><div class="stat"><small>Nutrition days</small><div class="big">${nutritionDays.length}</div></div><div class="stat"><small>Water logged</small><div class="big">${(waterTotal/1000).toFixed(1)} L</div></div></div></div>
+ <div class="card"><h3>Personal records</h3><p class="hint">Heaviest completed working set recorded for each exercise.</p>${Object.keys(prs).length?Object.entries(prs).sort((a,b)=>b[1].weight-a[1].weight).map(([name,v])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(name)}<small style="display:block">${v.date}</small></span><b>${v.weight} kg</b></div>`).join(""):'<p class="muted">Log a completed weighted set to start building your records.</p>'}</div>
  <div class="card"><h3>Bodyweight history</h3>${data.weights.length?data.weights.slice(-12).reverse().map(w=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${w.date}</span><b>${w.value} kg</b></div>`).join(""):'<p class="muted">No weigh-ins yet. Add your first one on Home.</p>'}</div>
  <div class="card"><h3>Workout history</h3>${sessions.length?sessions.map(k=>{let [d,i]=k.split("|");return `<div class="row" style="padding:7px 0"><span>${d}</span><b>${PROGRAM[Number(i)].name}</b></div>`}).join(""):'<p class="muted">No completed workouts for this month yet.</p>'}</div>
  <div class="actions"><button class="secondary" onclick="exportData()">Export my data</button><button class="ghost" onclick="if(confirm('Delete all workout and nutrition data from this device?')){localStorage.removeItem(KEY);data=load();render()}">Reset data</button></div>`;
